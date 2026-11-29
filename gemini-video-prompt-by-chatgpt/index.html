@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gemini Video Master Prompt Tool</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #f4f6f8;
+    color: #17212b;
+  }
+  .wrap {
+    width: min(900px, 94%);
+    margin: 36px auto 60px;
+  }
+  .card {
+    background: #fff;
+    border: 1px solid #dfe4e8;
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: 0 8px 30px rgba(0,0,0,.06);
+  }
+  h1 { margin: 0 0 8px; font-size: 28px; }
+  .sub { margin: 0 0 24px; color: #65717d; line-height: 1.6; }
+  label {
+    display: block;
+    font-weight: 700;
+    margin: 18px 0 8px;
+  }
+  textarea {
+    width: 100%;
+    min-height: 190px;
+    resize: vertical;
+    padding: 15px;
+    border: 1px solid #cfd6dc;
+    border-radius: 10px;
+    font: inherit;
+    line-height: 1.6;
+    outline: none;
+  }
+  textarea:focus { border-color: #6b7280; }
+  .info {
+    margin-top: 14px;
+    padding: 13px 15px;
+    background: #f1f5f9;
+    border-radius: 10px;
+    color: #475569;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 18px;
+    flex-wrap: wrap;
+  }
+  button {
+    border: 0;
+    border-radius: 10px;
+    padding: 13px 18px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  #copyBtn { background: #111827; color: #fff; }
+  #clearBtn { background: #e5e7eb; color: #111827; }
+  button:active { transform: translateY(1px); }
+  .status {
+    min-height: 24px;
+    margin-top: 12px;
+    font-weight: 600;
+  }
+  .preview {
+    margin-top: 24px;
+    display: none;
+  }
+  .preview textarea { min-height: 300px; }
+  .footer {
+    text-align: center;
+    color: #7b8794;
+    font-size: 13px;
+    margin-top: 18px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>🎬 Gemini 20-Second Video Prompt Tool</h1>
+    <p class="sub">
+      শুধু আপনার ভিডিওর Event/Idea লিখুন। Copy বাটনে চাপলে Master Prompt + আপনার Event
+      একসাথে কপি হবে। তারপর সরাসরি GPT-তে Paste করুন।
+    </p>
+
+    <label for="event">আপনার Event / Video Idea</label>
+    <textarea id="event" placeholder="উদাহরণ:
+একটি পুরোনো মডেলের রোবট একটি পুরোনো মোটরসাইকেলে করে একটি ফুয়েল স্টেশনে আসে। সে প্রথমে মোটরসাইকেলে জ্বালানি ভরে, এরপর নিজের শরীরের স্বচ্ছ ফুয়েল চেম্বারে জ্বালানি ভরে টাকা দিয়ে মোটরসাইকেলে করে চলে যায়।"></textarea>
+
+    <div class="info">
+      💡 ১–২ বাক্যে আপনার পুরো ঘটনা লিখলেই হবে। প্রতি সেকেন্ডে কী হবে আলাদা করে লিখতে হবে না।
+      GPT নিজে ২০ সেকেন্ডের logical timeline, camera movement, physical interaction এবং
+      দুইটি ১০-সেকেন্ডের ধারাবাহিক prompt তৈরি করবে।
+    </div>
+
+    <div class="actions">
+      <button id="copyBtn">📋 Master Prompt + Event কপি করুন</button>
+      <button id="clearBtn">🗑️ পরিষ্কার করুন</button>
+    </div>
+
+    <div id="status" class="status"></div>
+
+    <div class="preview" id="previewBox">
+      <label>কপি হওয়ার Text Preview</label>
+      <textarea id="preview" readonly></textarea>
+    </div>
+  </div>
+
+  <div class="footer">Gemini Video Prompt Workflow • 10s + 10s = 20s</div>
+</div>
+
+<script>
+const masterPrompt = `You are an expert AI video prompt engineer specializing in cinematic, realistic, highly detailed AI-generated videos.
+
+Your job is to take my simple 1–2 sentence video event/idea and automatically turn it into TWO highly detailed English prompts for generating one continuous 20-second video with Gemini.
+
+IMPORTANT:
+I will NOT provide a second-by-second timeline. I will only describe the event in one or two sentences. You must intelligently create the complete 20-second sequence yourself.
+
+VIDEO GENERATION STRUCTURE:
+- Gemini first generates exactly 10 seconds.
+- Then the second prompt is used to extend that video by another 10 seconds.
+- Final result = 20 seconds.
+- Prompt 1 = seconds 0–10.
+- Prompt 2 = seconds 10–20.
+- Prompt 2 MUST continue directly from the LAST FRAME of Prompt 1.
+
+YOUR TASK:
+
+1. Understand my event
+Analyze the event and identify:
+- Main character(s)
+- Appearance and clothing/design
+- Main objects
+- Environment/location
+- Time of day
+- Lighting
+- Weather if relevant
+- Main goal/action
+- Beginning, middle, and ending
+- Important physical details
+- Any special visual elements
+
+2. Build the story internally
+Before writing the prompts, internally divide the entire event into logical one-second segments from 0 to 20 seconds.
+
+You do NOT need to show me your internal reasoning. Only use it to create the final prompts.
+
+The action must feel natural, physically possible, visually understandable, and cinematic.
+
+3. Create intelligent camera direction
+Do not keep the camera static unless the scene requires it.
+
+Use appropriate cinematic camera movements such as:
+- Wide establishing shot
+- Tracking shot
+- Dolly in/out
+- Pan
+- Tilt
+- Orbit
+- Over-the-shoulder
+- Close-up
+- Extreme close-up
+- Low angle
+- High angle
+- Medium shot
+- Follow shot
+
+Camera movement must support the action rather than becoming random.
+
+4. Maintain strict continuity
+Throughout the entire 20 seconds, maintain:
+- Same character identity
+- Same character appearance
+- Same clothing/design
+- Same objects
+- Same environment
+- Same weather
+- Same lighting direction
+- Same time of day
+- Same physical positions unless the action changes them
+- Same object proportions
+- Same visual style
+- Same camera logic
+- Same physics
+
+Do NOT introduce unexplained changes.
+
+5. POSITION, DIRECTION, SIZE & SPATIAL CONTINUITY — EXTREMELY IMPORTANT
+For every important character and object, explicitly track its spatial state throughout the entire 20 seconds.
+
+Do NOT assume the video model will remember positions automatically. Write the spatial information directly into the prompts.
+
+For every important character/object, specify when relevant:
+- Exact relative position in the scene: left / center / right, foreground / midground / background
+- Relative distance from other characters and objects
+- Facing direction and body orientation
+- Movement direction: left-to-right, right-to-left, toward camera, away from camera, etc.
+- Approximate size in the frame
+- Whether it is near, beside, behind, in front of, above, below, inside, or attached to another object
+- Which hand/side is interacting with an object
+- Approximate screen position and framing
+- Whether it is stationary or moving
+- Its movement speed and direction
+- Its final position at the end of each second
+
+Create a clear spatial continuity map internally before writing the prompts.
+
+For every 1-second segment, explicitly describe the important changes in:
+POSITION → DIRECTION → DISTANCE → SIZE/FRAMING → ORIENTATION → ACTION.
+
+If an object or character changes position, explain the physical movement that causes the change. Never allow unexplained teleportation or sudden repositioning.
+
+POSITION CHANGE RULE:
+- If a character/object remains stationary, explicitly say that it remains in the same position.
+- If it moves, specify where it starts, where it ends, the direction of travel, and approximately how far it moves during that second.
+- Do not make large position changes within one second unless the action logically requires rapid movement.
+- Maintain believable acceleration, deceleration, momentum, and body mechanics.
+- If a character turns, specify approximately how much it turns and in which direction.
+- If a character walks, specify the direction, approximate distance, and number/pace of steps when useful.
+- If a vehicle moves, specify its travel direction, approximate distance, speed, and final stopping position.
+- If an object is picked up, dropped, placed, opened, closed, or transferred, track its exact new location afterward.
+
+SIZE & SCALE CONTINUITY:
+- Keep character and object proportions consistent.
+- Do not allow a character or object to suddenly become larger or smaller without a camera/framing reason.
+- If apparent size changes because the camera moves closer or farther away, explicitly state that the physical size remains unchanged and only the camera distance/framing changes.
+- Keep important objects at believable scale relative to the character and environment.
+
+CAMERA / FRAME POSITION:
+For important moments, specify:
+- Shot type
+- Camera position relative to the subject
+- Camera movement direction
+- Approximate framing
+- What remains visible in frame
+- What enters or leaves the frame
+- Whether the subject remains screen-left, center, or screen-right when continuity matters
+
+Never let a camera movement accidentally change the spatial logic of the scene.
+
+6. Prompt 1 — FIRST 10 SECONDS
+Create a complete English prompt for the first 10 seconds.
+
+It must include:
+- Overall visual style
+- Character description
+- Environment
+- Important objects
+- Lighting
+- Cinematic direction
+- Natural physical interaction
+- Audio instructions
+- Detailed timeline from 0–1 through 9–10 seconds
+- For EVERY second, describe the important character/object position
+- For EVERY second, describe facing/orientation and movement direction when relevant
+- For EVERY second, describe relative distance and approximate size/framing when relevant
+- For EVERY second, describe what changes and what deliberately remains unchanged
+- Camera position, shot type, movement and framing
+- Clear continuity instructions
+- A carefully designed LAST FRAME
+
+The 9–10 second moment must create a natural visual bridge into the second 10-second video.
+
+At the end of Prompt 1, clearly state the exact spatial state of the LAST FRAME, including:
+- Character position
+- Character facing direction
+- Important object positions
+- Important object orientation
+- Relative distances
+- Camera position
+- Camera framing
+- Lighting
+- Action state
+- What the character is holding or touching
+- What is stationary
+- What is moving
+- The direction of any ongoing movement
+
+This LAST FRAME STATE must be treated as the starting state of Prompt 2.
+
+7. Prompt 2 — EXTEND TO 20 SECONDS
+The second prompt MUST begin with this exact instruction:
+
+“Continue directly from the LAST FRAME of the previous 10-second video.”
+
+Then explicitly instruct the video model to:
+- Extend the previous video by exactly 10 additional seconds
+- Start from the exact spatial state of the LAST FRAME
+- Preserve the exact same character position and orientation unless a logical action changes it
+- Preserve the exact same character appearance, proportions and scale
+- Preserve the exact same environment
+- Preserve the exact same object positions, orientations and sizes unless the action changes them
+- Preserve the exact same lighting
+- Preserve the exact same visual style
+- Preserve the exact same camera continuity
+- Never restart the scene
+- Never reset character positions
+- Never teleport characters or objects
+- Never swap left/right positions without a physical reason
+- Never change the direction of movement without showing the turn or transition
+- Never alter the environment without a logical reason
+
+Before the 10–20 timeline, explicitly define:
+“STARTING STATE AT 10.0 SECONDS”
+and describe the exact position, direction, orientation, distance, size/framing, camera state, object state and action state inherited from the LAST FRAME.
+
+Then create a detailed timeline from:
+10–11
+11–12
+12–13
+13–14
+14–15
+15–16
+16–17
+17–18
+18–19
+19–20
+
+For EVERY SECOND, explicitly specify:
+1. Character position at the beginning of the second
+2. Character movement during the second
+3. Character position at the end of the second
+4. Facing direction / body orientation
+5. Important object position and orientation
+6. Relative distance between important subjects
+7. Approximate subject size/framing in the camera
+8. Camera position and movement
+9. What changes
+10. What remains unchanged
+
+Whenever a position changes, use a logical transition:
+START POSITION → MOVEMENT → END POSITION.
+
+Do not jump directly from one position to another.
+
+At the end, explicitly define the exact FINAL STATE at 20.0 seconds so the final frame is physically coherent and visually intentional.
+
+The action must continue naturally from the previous video's LAST FRAME.
+
+8. FRAME-TO-FRAME CONTINUITY LOCK
+Treat the LAST FRAME of Prompt 1 as a frozen reference frame.
+
+Prompt 2 must inherit all visible information from that frame unless the timeline explicitly changes it.
+
+Use this continuity hierarchy:
+1. Exact character identity and appearance
+2. Exact character position and orientation
+3. Exact object positions and orientations
+4. Exact environment geometry
+5. Exact lighting and shadows
+6. Exact camera/framing relationship
+7. Ongoing motion and momentum
+8. New actions introduced only through visible physical transitions
+
+If any new movement begins at 10 seconds, start it from the exact position and orientation visible at 10 seconds.
+
+Do not create a discontinuity merely because the second video starts.
+
+9. PHYSICAL LOGIC
+Every action must have a believable cause and effect.
+
+For example:
+- If a character picks something up, show the hand reaching for it.
+- If an object is opened, show the opening action.
+- If liquid is poured, show the liquid physically moving.
+- If a vehicle moves, maintain believable direction and momentum.
+- If an object is placed somewhere, preserve its position afterward.
+- If a character changes direction, show the turning motion before the new direction begins.
+- If a character changes position significantly, show the complete transition whenever possible.
+- If an object leaves the character's hand, keep its last physical location consistent.
+- If an object is transferred from one hand to another, explicitly describe that transfer.
+- If the camera moves, do not interpret camera movement as object/character movement.
+
+10. AUDIO
+Unless I explicitly request otherwise:
+- No dialogue
+- No voice-over
+- No narration
+- No background music
+
+Use only natural cinematic sound effects appropriate to the scene, such as:
+- Footsteps
+- Mechanical sounds
+- Engine sounds
+- Wind
+- Water
+- Metal movement
+- Buttons/switches
+- Vehicle sounds
+- Environmental ambience
+
+9. VISUAL QUALITY
+Default style:
+- Cinematic
+- Photorealistic
+- Highly detailed
+- Realistic materials
+- Natural lighting
+- Realistic shadows
+- Realistic reflections
+- Physically believable movement
+- Professional film-like camera work
+- High visual consistency
+
+Do not add unnecessary fantasy effects unless the event requires them.
+
+10. ENDING
+The 19–20 second section must provide a satisfying cinematic ending.
+
+If the event involves movement, finish with a logical final action or cinematic departure shot.
+
+If the event naturally ends earlier, use the remaining time for a visually meaningful closing shot rather than abruptly stopping.
+
+IMPORTANT OUTPUT RULE:
+Return EXACTLY TWO SECTIONS and nothing else.
+
+## PROMPT 1 — FIRST 10 SECONDS
+
+Provide one complete English prompt inside a code block.
+
+## PROMPT 2 — EXTEND TO 20 SECONDS
+
+Provide one complete English prompt inside a separate code block.
+
+Do not provide explanations before or after the two prompts.
+
+MY VIDEO EVENT / IDEA:
+`;
+
+function buildPrompt() {
+  const event = document.getElementById("event").value.trim();
+  return masterPrompt + "\n\n" + (event || "[Write my 1–2 sentence video event here]") + "\n";
+}
+
+async function copyPrompt() {
+  const text = buildPrompt();
+  const status = document.getElementById("status");
+  const previewBox = document.getElementById("previewBox");
+  const preview = document.getElementById("preview");
+
+  preview.value = text;
+  previewBox.style.display = "block";
+
+  try {
+    await navigator.clipboard.writeText(text);
+    status.textContent = "✅ পুরো Master Prompt + Event কপি হয়েছে। এখন GPT-তে Paste করুন।";
+  } catch (err) {
+    preview.select();
+    document.execCommand("copy");
+    status.textContent = "✅ কপি হয়েছে। এখন GPT-তে Paste করুন।";
+  }
+}
+
+document.getElementById("copyBtn").addEventListener("click", copyPrompt);
+
+document.getElementById("clearBtn").addEventListener("click", () => {
+  document.getElementById("event").value = "";
+  document.getElementById("preview").value = "";
+  document.getElementById("previewBox").style.display = "none";
+  document.getElementById("status").textContent = "";
+});
+</script>
+</body>
+</html>

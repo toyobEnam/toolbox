@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="bn" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>সহজ টুলবক্স | ব্যক্তিগত ওয়েব টুলস কালেকশন</title>
+    
+    <!-- Google Fonts: বাংলা ফন্টের জন্য Hind Siliguri এবং Noto Sans Bengali -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Tailwind CSS লোড করা হচ্ছে -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Hind Siliguri"', '"Noto Sans Bengali"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col justify-between transition-colors duration-300 selection:bg-indigo-500 selection:text-white">
+
+    <!-- ==================== ১. হেডার সেকশন ==================== -->
+    <header class="sticky top-0 z-10 backdrop-blur-md bg-white/80 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800/80">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between">
+            
+            <!-- ব্র্যান্ড লোগো ও টাইটেল -->
+            <a href="/" class="flex items-center gap-3 group focus:outline-none">
+                <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 group-hover:scale-105 transition-transform">
+                    <!-- টুলবক্স আইকন -->
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/>
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-xl sm:text-2xl font-bold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-slate-900 to-slate-700 dark:from-white dark:to-slate-300">
+                            সহজ টুলবক্স
+                        </h1>
+                        <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-indigo-100 text-indigo-700 dark:bg-indigo-950/80 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60">
+                            প্রাইভেট হাব
+                        </span>
+                    </div>
+                    <p class="text-xs text-slate-500 dark:text-slate-400">আমার ব্যক্তিগত ওয়েব টুলস কালেকশন</p>
+                </div>
+            </a>
+
+            <!-- ডানপাশে ডার্ক/লাইট মোড বাটন -->
+            <div class="flex items-center gap-2">
+                <button id="themeToggle" type="button" aria-label="থিম পরিবর্তন করুন" class="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-800 transition-all active:scale-95">
+                    <!-- সূর্য আইকন (ডার্ক মোডে দেখাবে) -->
+                    <svg id="sunIcon" class="w-5 h-5 hidden dark:block text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+                    </svg>
+                    <!-- চাঁদ আইকন (লাইট মোডে দেখাবে) -->
+                    <svg id="moonIcon" class="w-5 h-5 block dark:hidden text-slate-700" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ==================== ২. মেইন কনটেন্ট ও টুলস গ্রিড ==================== -->
+    <main class="flex-grow max-w-5xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12">
+        
+        <!-- সেকশন হেডিং -->
+        <div class="mb-6 sm:mb-8 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+                <h2 class="text-lg sm:text-xl font-semibold text-slate-800 dark:text-slate-100">সকল লাইভ টুলস</h2>
+                <p class="text-sm text-slate-500 dark:text-slate-400">যেকোনো টুল ব্যবহার করতে নিচের কার্ডে ক্লিক করুন</p>
+            </div>
+        </div>
+
+        <!-- রেসপন্সিভ গ্রিড কন্টেইনার (মোবাইলে ১ কলাম, ট্যাবে ২ কলাম, পিসিতে ৩ কলাম) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+
+            <!-- ===================================================================== -->
+            <!-- টুল বাটন ১: ভিডীও প্রম্পট মেকার                                         -->
+            <!-- ===================================================================== -->
+            <a href="/gemini-video-prompt-by-chatgpt" class="group relative flex flex-col justify-between p-5 sm:p-6 rounded-2xl bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 hover:border-indigo-500 dark:hover:border-indigo-500 shadow-sm hover:shadow-xl hover:shadow-indigo-500/10 transition-all duration-200 hover:-translate-y-1 active:scale-[0.99]">
+                
+                <div>
+                    <!-- কার্ডের উপরের অংশ: আইকন এবং অ্যারো -->
+                    <div class="flex items-start justify-between mb-4">
+                        <div class="w-12 h-12 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-100 dark:border-indigo-500/20 flex items-center justify-center text-indigo-600 dark:text-indigo-400 group-hover:bg-indigo-600 group-hover:text-white transition-colors duration-200">
+                            <!-- ভিডিও ক্যামেরা আইকন -->
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                        </div>
+                        
+                        <span class="p-2 rounded-lg text-slate-400 group-hover:text-indigo-500 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M7 17L17 7M17 7H7M17 7v10"/>
+                            </svg>
+                        </span>
+                    </div>
+
+                    <!-- বাটনের মূল নাম -->
+                    <h3 class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mb-1.5">
+                        ভিডীও প্রম্পট মেকার
+                    </h3>
+
+                    <!-- সংক্ষিপ্ত বিবরণ -->
+                    <p class="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                        AI ভিডিও জেনারেশনের জন্য নিখুঁত ও বিস্তারিত প্রম্পট তৈরির সহজ টুল।
+                    </p>
+                </div>
+
+                <!-- নিচের স্ট্যাটাস ব্যাজ -->
+                <div class="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
+                    <span class="flex items-center gap-1.5 font-medium text-emerald-600 dark:text-emerald-400">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                        লাইভ টুল
+                    </span>
+                    <span class="font-mono text-[11px] opacity-75">ওপেন করুন &rarr;</span>
+                </div>
+            </a>
+            <!-- ===================================================================== -->
+
+
+            <!-- ===================================================================== -->
+            <!-- ভবিষ্যতে নতুন টুল যোগ করতে উপরের <a>...</a> অংশটুকু কপি করে নিচে পেস্ট করুন -->
+            <!-- ===================================================================== -->
+
+        </div>
+    </main>
+
+    <!-- ==================== ৩. ফুটার সেকশন ==================== -->
+    <footer class="border-t border-slate-200 dark:border-slate-800/80 py-6 mt-8">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs sm:text-sm text-slate-500 dark:text-slate-400">
+            <p>&copy; <span id="year"></span> সহজ টুলবক্স — সর্বস্বত্ব সংরক্ষিত</p>
+            <p class="text-xs opacity-75">ব্যক্তিগত ব্যবহারের জন্য সংরক্ষিত</p>
+        </div>
+    </footer>
+
+    <!-- ==================== জাভাস্ক্রিপ্ট (থিম ও সাল আপডেট) ==================== -->
+    <script>
+        // বর্তমান সাল অটোমেটিক বসানো
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // ডার্ক এবং লাইট মোড টগল লজিক
+        const themeToggle = document.getElementById('themeToggle');
+        const htmlElement = document.documentElement;
+
+        // ইউজারের আগের সেভ করা থিম চেক করা
+        try {
+            const savedTheme = localStorage.getItem('sohoj-toolbox-theme');
+            if (savedTheme === 'light') {
+                htmlElement.classList.remove('dark');
+            } else {
+                htmlElement.classList.add('dark');
+            }
+        } catch (e) {
+            // লোকাল স্টোরেজ ব্লক থাকলে ডিফল্ট ডার্ক মোড থাকবে
+        }
+
+        themeToggle.addEventListener('click', () => {
+            htmlElement.classList.toggle('dark');
+            try {
+                const isDark = htmlElement.classList.contains('dark');
+                localStorage.setItem('sohoj-toolbox-theme', isDark ? 'dark' : 'light');
+            } catch (e) {}
+        });
+    </script>
+</body>
+</html>
